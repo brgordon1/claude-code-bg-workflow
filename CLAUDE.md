@@ -144,12 +144,28 @@ See `paper/preamble.tex` when it's written in Phase 5. Placeholder for now:
 
 ## Current Project State
 
+**As of 2026-04-24 end of day.**
+
 | Artifact | Status | Next |
 |----------|--------|------|
-| Workflow configuration | **IN PROGRESS** (2026-04-24) | Finish five-phase adaptation |
-| Research questions | Proposal bullets only | `/interview-me` + `/research-ideation` |
-| Literature review | Not started | `/lit-review` on calibration factors, Bayesian ad measurement |
-| Formal model | Not started | After ideation |
-| Simulations | Not started | After model sketched |
-| Paper draft | Not started | After model + first sims |
+| Workflow configuration | DONE (commit `3c519fb`, PR #1 merged) | — |
+| Research spec | **DRAFT, awaiting Brett's approval** at `quality_reports/specs/2026-04-24_research_spec_calibration_factors.md` | Resolve 6 open questions (platform-prior specification is the most consequential), then approve |
+| Research questions | 4 RQs with hypotheses H1–H4 formalized in spec | Propagate to `.claude/rules/knowledge-base.md` §1 after spec approval |
+| Literature review | Not started | `/lit-review` on VoI in applied Bayesian ad measurement, calibration industry practice, selection into experimentation |
+| Formal model (Part A) | Not started | Part A §A.1 one-shot analytic derivation (conjugate prior, closed-form VoI) |
+| Simulations | Not started | After Part A §A.1 analytic |
+| Empirical (Part B) | Not started | After Meta data access confirmed; first task = descriptive distribution of single-RCT `â` in CL sample |
+| Paper draft | Not started | After Part A §A.1 |
 | Talks | Not planned | — |
+
+## Resumption Guide (if starting a fresh session)
+
+Read in this order:
+
+1. `CLAUDE.md` (this file) — project identity + current state.
+2. `MEMORY.md` — resolved [LEARN] entries.
+3. `quality_reports/specs/2026-04-24_research_spec_calibration_factors.md` — **the authoritative research spec**. Everything about the paper's scope, hypotheses, decision problem, and benchmarks is here.
+4. `.claude/rules/knowledge-base.md` — notation registry (note: §1 research-questions registry and §4 assumptions are slightly pre-interview; spec supersedes until propagated).
+5. `quality_reports/plans/snappy-rolling-pnueli.md` — the config-adaptation plan (historical reference).
+
+Key decisions from the 2026-04-24 interview are reflected in the spec; don't re-litigate them unless Brett raises them. Six open questions remain, listed in spec §"Open Questions."
