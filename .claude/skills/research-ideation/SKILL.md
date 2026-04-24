@@ -15,7 +15,7 @@ Generate structured research questions, testable hypotheses, and empirical strat
 
 ## Steps
 
-1. **Understand the input.** Read `$ARGUMENTS` and any referenced files. Check `master_supporting_docs/` for related papers. Check `.claude/rules/` for domain conventions.
+1. **Understand the input.** Read `$ARGUMENTS` and any referenced files. Check `background_materials/` for related papers (e.g., the PIE paper). Check `.claude/rules/knowledge-base.md` for project notation and conventions.
 
 2. **Generate 3-5 research questions** ordered from descriptive to causal:
    - **Descriptive:** What are the patterns? (e.g., "How has X evolved over time?")

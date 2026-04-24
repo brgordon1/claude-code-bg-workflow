@@ -1,6 +1,7 @@
 ---
 paths:
-  - "Slides/**/*.tex"
+  - "paper/**/*.tex"
+  - "talks/**/*.tex"
   - "Figures/**/*.tex"
 ---
 
@@ -52,5 +53,4 @@ paths:
 
 ## Single Source of Truth
 
-**The Beamer `.tex` file is the authoritative source for ALL TikZ diagrams.**
-Edit TikZ in the Beamer file FIRST, then copy verbatim to `extract_tikz.tex`.
+**The paper `.tex` is authoritative for diagrams used in the paper.** Talk-deck TikZ should be copied from the paper, not drafted independently — if the talk version needs to differ, document the divergence in the figure caption and in `knowledge-base.md`.

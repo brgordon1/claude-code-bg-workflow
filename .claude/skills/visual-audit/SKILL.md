@@ -1,38 +1,52 @@
 ---
 name: visual-audit
-description: Perform adversarial visual audit of Quarto or Beamer slides checking for overflow, font consistency, box fatigue, and layout issues.
-argument-hint: "[QMD or TEX filename]"
+description: Visual layout audit of a Beamer talk deck — overflow, font consistency, box fatigue, TikZ label issues, spacing. Use before giving a talk.
+argument-hint: "[path to talks/*.tex]"
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Task"]
 ---
 
-# Visual Audit of Slide Deck
+# Visual Audit of a Talk Deck
 
-Perform a thorough visual layout audit of a slide deck.
+Audit a Beamer talk deck for visual layout issues.
 
 ## Steps
 
-1. **Read the slide file** specified in `$ARGUMENTS`
+1. **Read the talk file** specified in `$ARGUMENTS` (typically `talks/<name>.tex`).
 
-2. **For Quarto (.qmd) files:**
-   - Render with `quarto render Quarto/$ARGUMENTS`
-   - Open in browser to inspect each slide
+2. **Compile with XeLaTeX** and capture the log:
 
-3. **For Beamer (.tex) files:**
-   - Compile and check for overfull hbox warnings
+   ```bash
+   cd talks && xelatex -interaction=nonstopmode $DECK.tex
+   ```
 
-4. **Audit every slide for:**
+   Grep for `Overfull \hbox`, `Overfull \vbox`, font warnings.
 
-   **OVERFLOW:** Content exceeding slide boundaries
-   **FONT CONSISTENCY:** Inline font-size overrides, inconsistent sizes
-   **BOX FATIGUE:** 2+ colored boxes on one slide, wrong box types
-   **SPACING:** Missing negative margins, missing fig-align
-   **LAYOUT:** Missing transitions, missing framing sentences, semantic colors
+3. **Launch the `slide-auditor` agent** to audit every slide for:
+   - **OVERFLOW:** Content exceeding frame boundaries; text running off the bottom; tables or equations too wide.
+   - **FONT CONSISTENCY:** Inline `\footnotesize` / `\tiny` overuse; inconsistent sizes across similar frames.
+   - **BOX FATIGUE:** 2+ colored boxes (`keybox`, `highlightbox`, etc.) on one frame; decorative boxes used for transitional remarks.
+   - **SPACING:** Missing `\vspace{-Xem}` adjustments; list blank-line consolidation; `fig-align` on plots.
+   - **TIKZ:** Label overlaps, off-frame labels, low-contrast colors (use `tikz-reviewer` agent too if TikZ-heavy).
+   - **OVERLAY COMMANDS:** `\pause`, `\only`, `\uncover`, `\onslide` — **forbidden** by `no-pause-beamer.md`.
 
-5. **Produce a report** organized by slide with severity and recommendations
+4. **Produce a report** organized by slide with severity and specific fix recommendations.
 
-6. **Follow the spacing-first principle:**
-   1. Reduce vertical spacing with negative margins
-   2. Consolidate lists
-   3. Move displayed equations inline
-   4. Reduce image/SVG size
-   5. Last resort: font size reduction (never below 0.85em)
+5. **Save report** to `quality_reports/[deckname]_visual_audit_[YYYY-MM-DD].md`.
+
+## Spacing-first Fix Priority
+
+1. Reduce vertical spacing with `\vspace{-Xem}`.
+2. Consolidate lists (remove blank lines between items).
+3. Move displayed equations inline where possible.
+4. Reduce image/TikZ scale.
+5. **Last resort:** font reduction (never below `\footnotesize`).
+
+## Report Format
+
+```markdown
+### Frame: "[Title]" (page N)
+
+- **Issue:** [description]
+- **Severity:** High / Medium / Low
+- **Recommendation:** [specific fix following spacing-first priority]
+```

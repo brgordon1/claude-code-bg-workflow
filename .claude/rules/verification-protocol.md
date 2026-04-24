@@ -1,53 +1,65 @@
 ---
 paths:
-  - "Slides/**/*.tex"
-  - "Quarto/**/*.qmd"
-  - "docs/**"
+  - "paper/**"
+  - "talks/**"
+  - "scripts/**"
+  - "Figures/**"
 ---
 
 # Task Completion Verification Protocol
 
-**At the end of EVERY task, Claude MUST verify the output works correctly.** This is non-negotiable.
+**At the end of EVERY task, verify the output works.** Non-negotiable.
 
-## For Quarto/HTML Slides:
-1. Run `./scripts/sync_to_docs.sh` (or `./scripts/sync_to_docs.sh LectureN`) to render and deploy
-2. Open the HTML in browser: `open docs/slides/LectureX.html` (macOS) or `xdg-open` (Linux)
-3. Verify images display by reading 2-3 image files to confirm valid content
-4. Check HTML source for correct image paths
-5. Check for overflow by scanning dense slides
-6. Verify environment parity: every Beamer box environment has a CSS equivalent in the QMD
-7. Report verification results
+## For the paper (`paper/paper.tex`)
 
-## For LaTeX/Beamer Slides:
-1. Compile with xelatex and check for errors
-2. Open the PDF to verify figures render (`open` on macOS, `xdg-open` on Linux)
-3. Check for overfull hbox warnings
+1. Compile:
+   ```bash
+   cd paper && pdflatex -interaction=nonstopmode paper.tex
+   BIBINPUTS=..:$BIBINPUTS bibtex paper
+   pdflatex -interaction=nonstopmode paper.tex
+   pdflatex -interaction=nonstopmode paper.tex
+   ```
+2. Grep the log for blocking issues:
+   - `! LaTeX Error` — must be zero
+   - `LaTeX Warning: Citation` — must be zero (missing citation)
+   - `LaTeX Warning: Reference` — must be zero (missing `\ref`)
+   - `Overfull \hbox (> 10.0pt)` — investigate each
+3. Open the PDF and sanity-check the first rendered page plus any section(s) touched.
+4. Report: pages rendered, issues found, what was verified.
 
-## For TikZ Diagrams in HTML/Quarto:
-1. Browsers **cannot** display PDF images inline — ALWAYS convert to SVG
-2. Use SVG (vector format) for crisp rendering: `pdf2svg input.pdf output.svg`
-3. **NEVER use PNG for diagrams** — PNG is raster and looks blurry
-4. Verify SVG files contain valid XML/SVG markup
-5. Copy SVGs to `docs/Figures/LectureX/` via `sync_to_docs.sh`
-6. **Freshness check:** Before using any TikZ SVG, verify extract_tikz.tex matches current Beamer source
+## For a talk deck (`talks/*.tex`)
 
-## For R Scripts:
-1. Run `Rscript scripts/R/filename.R`
-2. Verify output files (PDF, RDS) were created with non-zero size
-3. Spot-check estimates for reasonable magnitude
+1. Compile with XeLaTeX (three passes + bibtex).
+2. Check for overfull hboxes, overfull vboxes, font warnings.
+3. Open the PDF to confirm slides render.
 
-## Common Pitfalls:
-- **PDF images in HTML**: Browsers don't render PDFs inline → convert to SVG
-- **Relative paths**: `../Figures/` works from `Quarto/` but not from `docs/slides/` → use `sync_to_docs.sh`
-- **Assuming success**: Always verify output files exist AND contain correct content
-- **Stale TikZ SVGs**: extract_tikz.tex diverges from Beamer source → always diff-check
+## For R scripts (`scripts/R/**`)
 
-## Verification Checklist:
+1. Run from a fresh session: `Rscript scripts/R/path/to/script.R`. No manual environment setup.
+2. Verify output files exist and have non-zero size (RDS, PDF figures, TeX-fragment files).
+3. For Bayesian / MCMC scripts: confirm diagnostics were saved (R̂, ESS, trace plots). Flag any chain failing R̂ < 1.01 or ESS > 400.
+4. Spot-check a headline number against an analytic benchmark or prior run.
+
+## For figures (`Figures/**`)
+
+1. Open the PDF — must open in the default viewer without warnings.
+2. Read 1–2 figures' source scripts to confirm they use the Kellogg palette, `bg = "transparent"`, explicit dimensions, and a caption-ready title.
+
+## Verification Checklist
+
+```text
+[ ] Compile / run succeeded
+[ ] No blocking errors in log / stderr
+[ ] Output file(s) exist and are the right size
+[ ] Opened / inspected to confirm visual correctness
+[ ] Reported results to Brett
 ```
-[ ] Output file created successfully
-[ ] No compilation/render errors
-[ ] Images/figures display correctly
-[ ] Paths resolve in deployment location (docs/)
-[ ] Opened in browser/viewer to confirm visual appearance
-[ ] Reported results to user
-```
+
+## Common pitfalls (ours)
+
+| Pitfall | Mitigation |
+|---------|-----------|
+| Paper compiles but citation is undefined (`[??]` in PDF) | Always do the full 3-pass + bibtex cycle; grep the log for "Citation" warnings |
+| Figure updated but paper still shows old version | Clean build: `rm paper/paper.pdf paper/*.aux` then recompile |
+| Simulation number in paper doesn't match latest RDS | Always regenerate the TeX fragment (or `\input{...}` shortcut) from the RDS; never hard-code |
+| Script runs interactively but fails under `Rscript` | Always test with `Rscript` before declaring done |

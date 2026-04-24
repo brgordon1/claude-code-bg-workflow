@@ -1,7 +1,7 @@
 ---
 name: review-r
 description: Run the R code review protocol on R scripts. Checks code quality, reproducibility, domain correctness, and professional standards. Produces a report without editing files.
-argument-hint: "[filename or 'all' or 'LectureN']"
+argument-hint: "[filename or 'all' or a subfolder of scripts/R/]"
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Task"]
 ---
 
@@ -12,9 +12,9 @@ Run the comprehensive R code review protocol.
 ## Steps
 
 1. **Identify scripts to review:**
-   - If `$ARGUMENTS` is a specific `.R` filename: review that file only
-   - If `$ARGUMENTS` is `LectureN`: review all R scripts matching that lecture
-   - If `$ARGUMENTS` is `all`: review all R scripts in `scripts/R/` and `Figures/*/`
+   - If `$ARGUMENTS` is a specific `.R` filename or path: review that file only
+   - If `$ARGUMENTS` matches a subfolder of `scripts/R/` (e.g., `simulations`): review all R scripts in that subfolder
+   - If `$ARGUMENTS` is `all`: review all R scripts in `scripts/R/`, `explorations/`, and `Figures/`
 
 2. **For each script, launch the `r-reviewer` agent** with instructions to:
    - Follow the full protocol in the agent instructions
