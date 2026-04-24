@@ -1,9 +1,9 @@
 ---
 paths:
-  - "Slides/**/*.tex"
+  - "talks/**/*.tex"
 ---
 
-# No \pause in Beamer Slides
+# No \pause in Beamer Talk Decks
 
 **Never use `\pause`, `\onslide`, `\only`, `\uncover`, or any overlay commands.**
 

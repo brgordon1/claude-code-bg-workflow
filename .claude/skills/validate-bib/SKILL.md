@@ -1,20 +1,19 @@
 ---
 name: validate-bib
-description: Validate bibliography entries against citations in all lecture files. Find missing entries and unused references.
+description: Validate bibliography entries against citations in paper and talk files. Find missing entries and unused references.
 allowed-tools: ["Read", "Grep", "Glob"]
 ---
 
 # Validate Bibliography
 
-Cross-reference all citations in lecture files against bibliography entries.
+Cross-reference all citations in paper and talk files against bibliography entries.
 
 ## Steps
 
 1. **Read the bibliography file** and extract all citation keys
 
-2. **Scan all lecture files for citation keys:**
+2. **Scan paper and talk files for citation keys:**
    - `.tex` files: look for `\cite{`, `\citet{`, `\citep{`, `\citeauthor{`, `\citeyear{`
-   - `.qmd` files: look for `@key`, `[@key]`, `[@key1; @key2]`
    - Extract all unique citation keys used
 
 3. **Cross-reference:**
@@ -35,9 +34,9 @@ Cross-reference all citations in lecture files against bibliography entries.
    - List of quality issues
 
 ## Files to scan:
-```
-Slides/*.tex
-Quarto/*.qmd
+```text
+paper/**/*.tex
+talks/**/*.tex
 ```
 
 ## Bibliography location:

@@ -1,72 +1,45 @@
-# Project Memory
+# Project Memory — Calibrating the Calibration Factors
 
 Corrections and learned facts that persist across sessions.
-When a mistake is corrected, append a `[LEARN:category]` entry below.
+When Brett corrects something, append a `[LEARN:category]` entry below.
+
+**Cadence:** Review and prune at end of each session. Keep under 200 lines so this stays in Claude's system prompt.
 
 ---
 
-<!-- Append new entries below. Most recent at bottom. -->
+## Conventions
 
-## Workflow Patterns
+(seeded — will grow as we work)
 
-[LEARN:workflow] Requirements specification phase catches ambiguity before planning → reduces rework 30-50%. Use spec-then-plan for complex/ambiguous tasks (>1 hour or >3 files).
+[LEARN:notation] PIE paper notation is authoritative when concepts overlap: α_r (campaign average baseline), τ_r (ATE), Ȳ_tr (test-group mean), Ȳ_cr (control-group mean), LC (last-click count). Our paper's single-advertiser symbol for the calibration factor is `a` (lowercase) to avoid collision with PIE's α_r. When in doubt, consult `.claude/rules/knowledge-base.md`.
 
-[LEARN:workflow] Spec-then-plan protocol: AskUserQuestion (3-5 questions) → create `quality_reports/specs/YYYY-MM-DD_description.md` with MUST/SHOULD/MAY requirements → declare clarity status (CLEAR/ASSUMED/BLOCKED) → get approval → then draft plan.
+[LEARN:workflow] Brett wants structured, precise, rigorous work — even when slower. Spec-then-plan for any ambiguous or multi-file task; don't skip the spec to save time.
 
-[LEARN:workflow] Context survival before compression: (1) Update MEMORY.md with [LEARN] entries, (2) Ensure session log current (last 10 min), (3) Active plan saved to disk, (4) Open questions documented. The pre-compact hook displays checklist.
+[LEARN:workflow] For the first few sessions Brett is learning the workflow. Pause at the end of each plan phase and summarize before continuing. Surface judgment calls so Brett can flag wrong ones.
+
+[LEARN:visuals] Every figure must be publication-ready: Kellogg palette (primary `#4E2A84`), transparent background, caption + source note, no default ggplot grey. If it wouldn't pass a JMR referee, don't ship it.
+
+[LEARN:bayesian] All Bayesian work states prior, likelihood, and posterior explicitly. Save posterior diagnostics (R̂, ESS, trace, PPC) as artifacts alongside the posterior draws. Report MC error with any posterior summary.
+
+[LEARN:files] Paper is authoritative. Simulations feed into the paper (figures, tables) — never the other way around. Exploration code lives in `explorations/` until it's load-bearing and ≥80 quality, then graduates to `scripts/R/`.
+
+---
+
+## Open Questions (to resolve in research ideation)
+
+- What exactly is the decision problem? (Budget allocation given estimated α? Whether to run an RCT?)
+- Single outcome Y, or multiple conversion outcomes?
+- Are we allowing α to drift over time, or holding it fixed?
+- Is the advertiser using the *platform's* prior (vertical-based) as the π(a) starting point, or a non-informative prior?
+
+(These should be resolved in the first research-ideation session and promoted to `.claude/rules/knowledge-base.md` once settled.)
+
+---
+
+## Workflow Patterns (from template, kept)
+
+[LEARN:workflow] Requirements specification phase catches ambiguity before planning → reduces rework 30–50%. Use spec-then-plan for complex/ambiguous tasks (>1 hour or >3 files).
 
 [LEARN:workflow] Plans, specs, and session logs must live on disk (not just in conversation) to survive compression and session boundaries. Quality reports only at merge time.
 
-## Documentation Standards
-
-[LEARN:documentation] When adding new features, update BOTH README and guide immediately to prevent documentation drift. Stale docs break user trust.
-
-[LEARN:documentation] Always document new templates in README's "What's Included" section with purpose description. Template inventory must be complete and accurate.
-
-[LEARN:documentation] Guide must be generic (framework-oriented) not prescriptive. Provide templates with examples for multiple workflows (LaTeX, R, Python, Jupyter), let users customize. No "thou shalt" rules.
-
-[LEARN:documentation] Date fields in frontmatter and README must reflect latest significant changes. Users check dates to assess currency.
-
-## Design Philosophy
-
-[LEARN:design] Framework-oriented > Prescriptive rules. Constitutional governance works as a TEMPLATE with examples users customize to their domain. Same for requirements specs.
-
-[LEARN:design] Quality standard for guide additions: useful + pedagogically strong + drives usage + leaves great impression + improves upon starting fresh + no redundancy + not slow. All 7 criteria must hold.
-
-[LEARN:design] Generic means working for any academic workflow: pure LaTeX (no Quarto), pure R (no LaTeX), Python/Jupyter, any domain (not just econometrics). Test recommendations across use cases.
-
-## File Organization
-
-[LEARN:files] Specifications go in `quality_reports/specs/YYYY-MM-DD_description.md`, not scattered in root or other directories. Maintains structure.
-
-[LEARN:files] Templates belong in `templates/` directory with descriptive names. Currently have: session-log.md, quality-report.md, exploration-readme.md, archive-readme.md, requirements-spec.md, constitutional-governance.md.
-
-## Constitutional Governance
-
-[LEARN:governance] Constitutional articles distinguish immutable principles (non-negotiable for quality/reproducibility) from flexible user preferences. Keep to 3-7 articles max.
-
-[LEARN:governance] Example articles: Primary Artifact (which file is authoritative), Plan-First Threshold (when to plan), Quality Gate (minimum score), Verification Standard (what must pass), File Organization (where files live).
-
-[LEARN:governance] Amendment process: Ask user if deviating from article is "amending Article X (permanent)" or "overriding for this task (one-time exception)". Preserves institutional memory.
-
-## Skill Creation
-
-[LEARN:skills] Effective skill descriptions use trigger phrases users actually say: "check citations", "format results", "validate protocol" → Claude knows when to load skill.
-
-[LEARN:skills] Skills need 3 sections minimum: Instructions (step-by-step), Examples (concrete scenarios), Troubleshooting (common errors) → users can debug independently.
-
-[LEARN:skills] Domain-specific examples beat generic ones: citation checker (psychology), protocol validator (biology), regression formatter (economics) → shows adaptability.
-
-## Memory System
-
-[LEARN:memory] Two-tier memory solves template vs working project tension: MEMORY.md (generic patterns, committed), personal-memory.md (machine-specific, gitignored) → cross-machine sync + local privacy.
-
-[LEARN:memory] Post-merge hooks prompt reflection, don't auto-append → user maintains control while building habit.
-
-## Meta-Governance
-
-[LEARN:meta] Repository dual nature requires explicit governance: what's generic (commit) vs specific (gitignore) → prevents template pollution.
-
-[LEARN:meta] Dogfooding principles must be enforced: plan-first, spec-then-plan, quality gates, session logs → we follow our own guide.
-
-[LEARN:meta] Template development work (building infrastructure, docs) doesn't create session logs in quality_reports/ → those are for user work (slides, analysis), not meta-work. Keeps template clean for users who fork.
+[LEARN:workflow] Context survival before compression: (1) Update MEMORY.md with [LEARN] entries, (2) Session log current (last 10 min), (3) Active plan saved, (4) Open questions documented. The pre-compact hook displays the checklist.

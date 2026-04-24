@@ -1,56 +1,67 @@
 ---
 name: compile-latex
-description: Compile a Beamer LaTeX slide deck with XeLaTeX (3 passes + bibtex). Use when compiling lecture slides.
-argument-hint: "[filename without .tex extension]"
+description: Compile a LaTeX source file (paper uses pdfLaTeX; talk deck uses XeLaTeX). 3-pass + bibtex.
+argument-hint: "[path to .tex file, e.g., paper/paper.tex or talks/neurips2026.tex]"
 allowed-tools: ["Read", "Bash", "Glob"]
 ---
 
-# Compile Beamer LaTeX Slides
+# Compile LaTeX
 
-Compile a Beamer slide deck using XeLaTeX with full citation resolution.
+Compile a LaTeX source file with full citation resolution (3 passes + bibtex).
+
+## Engine Selection
+
+- Files in `paper/`: use **pdfLaTeX** (the PIE paper's convention).
+- Files in `talks/`: use **XeLaTeX** (Beamer deck with custom fonts).
 
 ## Steps
 
-1. **Navigate to Slides/ directory** and compile with 3-pass sequence:
+1. **Parse `$ARGUMENTS`** to extract the directory and filename (strip `.tex` if present).
 
-```bash
-cd Slides
-TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode $ARGUMENTS.tex
-BIBINPUTS=..:$BIBINPUTS bibtex $ARGUMENTS
-TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode $ARGUMENTS.tex
-TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode $ARGUMENTS.tex
-```
+2. **Compile with the appropriate engine:**
 
-**Alternative (latexmk):**
-```bash
-cd Slides
-TEXINPUTS=../Preambles:$TEXINPUTS BIBINPUTS=..:$BIBINPUTS latexmk -xelatex -interaction=nonstopmode $ARGUMENTS.tex
-```
+   **Paper (pdfLaTeX):**
 
-2. **Check for warnings:**
-   - Grep output for `Overfull \\hbox` warnings
-   - Grep for `undefined citations` or `Label(s) may have changed`
-   - Report any issues found
-
-3. **Open the PDF** for visual verification:
    ```bash
-   open Slides/$ARGUMENTS.pdf          # macOS
-   # xdg-open Slides/$ARGUMENTS.pdf    # Linux
+   cd paper
+   pdflatex -interaction=nonstopmode paper.tex
+   BIBINPUTS=..:$BIBINPUTS bibtex paper
+   pdflatex -interaction=nonstopmode paper.tex
+   pdflatex -interaction=nonstopmode paper.tex
    ```
 
-4. **Report results:**
-   - Compilation success/failure
-   - Number of overfull hbox warnings
-   - Any undefined citations
+   **Talk deck (XeLaTeX):**
+
+   ```bash
+   cd talks
+   xelatex -interaction=nonstopmode DECKNAME.tex
+   BIBINPUTS=..:$BIBINPUTS bibtex DECKNAME
+   xelatex -interaction=nonstopmode DECKNAME.tex
+   xelatex -interaction=nonstopmode DECKNAME.tex
+   ```
+
+3. **Check the log for blocking issues:**
+   - `! LaTeX Error` (must be zero)
+   - `LaTeX Warning: Citation` (missing citation)
+   - `LaTeX Warning: Reference` (missing `\ref`)
+   - `Overfull \hbox (> 10.0pt)` (investigate each)
+
+4. **Open the PDF** to confirm it renders:
+
+   ```bash
+   open paper/paper.pdf          # macOS
+   # xdg-open paper/paper.pdf    # Linux
+   ```
+
+5. **Report:**
+   - Compile success/failure
+   - Citation warnings (count and keys)
+   - Overfull hbox count
    - PDF page count
 
 ## Why 3 passes?
-1. First xelatex: Creates `.aux` file with citation keys
-2. bibtex: Reads `.aux`, generates `.bbl` with formatted references
-3. Second xelatex: Incorporates bibliography
-4. Third xelatex: Resolves all cross-references with final page numbers
 
-## Important
-- **Always use XeLaTeX**, never pdflatex
-- **TEXINPUTS** is required: your Beamer theme lives in `Preambles/`
-- **BIBINPUTS** is required: your `.bib` file lives in the repo root
+1. First pass: creates `.aux` with citation keys.
+2. `bibtex`: reads `.aux`, generates `.bbl`.
+3. Second pass: incorporates bibliography.
+4. Third pass: resolves all cross-references with final page numbers.
