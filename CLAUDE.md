@@ -144,17 +144,17 @@ See `paper/preamble.tex` when it's written in Phase 5. Placeholder for now:
 
 ## Current Project State
 
-**As of 2026-04-24 end of day.**
+**As of 2026-04-27.**
 
 | Artifact | Status | Next |
 |----------|--------|------|
 | Workflow configuration | DONE (commit `3c519fb`, PR #1 merged) | — |
-| Research spec | **DRAFT, awaiting Brett's approval** at `quality_reports/specs/2026-04-24_research_spec_calibration_factors.md` | Resolve 6 open questions (platform-prior specification is the most consequential), then approve |
-| Research questions | 4 RQs with hypotheses H1–H4 formalized in spec | Propagate to `.claude/rules/knowledge-base.md` §1 after spec approval |
-| Literature review | Not started | `/lit-review` on VoI in applied Bayesian ad measurement, calibration industry practice, selection into experimentation |
-| Formal model (Part A) | Not started | Part A §A.1 one-shot analytic derivation (conjugate prior, closed-form VoI) |
-| Simulations | Not started | After Part A §A.1 analytic |
-| Empirical (Part B) | Not started | After Meta data access confirmed; first task = descriptive distribution of single-RCT `â` in CL sample |
+| Research spec | **APPROVED 2026-04-27** at `quality_reports/specs/2026-04-24_research_spec_calibration_factors.md` (Codex adversarial review absorbed; D1–D8 + F1–F4 all resolved) | Propagate to `.claude/rules/knowledge-base.md` §1, §3, §4. Then begin Part A §A.1 closed-form derivation. |
+| Research questions | 4 RQs with hypotheses H1–H4 formalized + sharpened | Propagate to `.claude/rules/knowledge-base.md` §1 |
+| Literature review | **VERIFIED 2026-04-27** at `quality_reports/specs/2026-04-27_lit_review_part_a_positioning.md` (web tools enabled; 23 entries verified, 5 high-relevance new citations added incl. Blattberg 1979 ancestor + Huang-Ascarza-Israeli 2024 secondary scoop risk; 3 entries remain unverifiable) | Brett to decide on `WaismanGordon2025` PIE-cited bibkey (no public match found). Then ready to commit confirmed entries to `Bibliography_base.bib` when paper drafting begins. |
+| Formal model (Part A §A.1) | Spec-ready (Normal-Normal, Bayes risk + tolerance band, precision-cost frontier specified) | Closed-form derivation of decision regions in `(s_0², tolerance, c)`-space |
+| Simulations | Not started | Sanity-check the A.1 closed-form |
+| Empirical (Part B) | Not started | After Meta data access confirmed; first task = descriptive distribution of single-RCT `â` in CL sample, with CL × Scaled-Lift overlap diagnostics |
 | Paper draft | Not started | After Part A §A.1 |
 | Talks | Not planned | — |
 

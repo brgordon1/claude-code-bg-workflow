@@ -41,7 +41,9 @@
       "Bash(for *)",
       "Bash(gs *)",
       "Bash(pdftk *)",
-      "Bash(mkdir *)"
+      "Bash(mkdir *)",
+      "Skill(codex:rescue)",
+      "Skill(codex:rescue:*)"
     ]
   },
   "hooks": {
