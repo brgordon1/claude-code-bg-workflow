@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+
+% ==============================================================================
+% Packages — structured to mirror PIE (background_materials/main2026-04-01.tex)
+% with geometry/setspace adjustments for our 1in / spacing 1.2 specs
+% ==============================================================================
+
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{bbm}
+\usepackage{threeparttable}
+\usepackage{natbib}
+\usepackage{graphicx}
+\usepackage{lscape}
+\usepackage[justification=centering]{caption}
+\usepackage{subcaption}
+\usepackage{dcolumn}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{arydshln}
+\usepackage{comment}
+\usepackage{todonotes}
+\usepackage[hidelinks]{hyperref}
+\usepackage{afterpage}
+\usepackage{scrextend}
+\usepackage{xcolor}
+\usepackage{centernot}
+\usepackage{pgf}
+\usepackage{setspace}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+
+\bibliographystyle{plainnat}
+
+% ==============================================================================
+% Spacing and shared notation (PIE-compatible)
+% ==============================================================================
+
+\presetkeys{todonotes}{size=\footnotesize}{}
+\setstretch{1.2}
+\newcommand{\lspace}[1]{\setstretch{#1}}
+
+\newcommand{\minus}{\scalebox{0.65}[0.80]{$-$}}
+\def\ci{\mathrel{\perp\mspace{-10mu}\perp}}
+\newcommand{\nci}{\centernot{\ci}}
+\def\E{\mathbb{E}}
+\renewcommand{\figurename}{Figure}
+
+% ==============================================================================
+% Project macros (Calibrating the Calibration Factors)
+% ==============================================================================
+
+\newcommand{\lc}{\text{LC}}                         % Last-click count
+\newcommand{\calib}{\alpha}                         % Calibration factor
+\newcommand{\prior}{\pi}                            % Prior
+\newcommand{\post}{p(\cdot \mid \mathcal{D})}       % Posterior
+\newcommand{\voi}{\text{VoI}}                       % Value of information
+
+% Lift / cost / decision
+\newcommand{\lift}{\tau}
+\newcommand{\estlift}{\hat{\tau}}
+\newcommand{\estcalib}{\hat{\calib}}
+\newcommand{\rctcost}{c}
+\newcommand{\rctdec}{\delta}
+
+% Type-A / Type-B / Type-C advertiser regimes
+\newcommand{\typeA}{\textsc{Type~A}}    % CL self-selecting
+\newcommand{\typeB}{\textsc{Type~B}}    % Scaled-Lift covered, non-selecting
+\newcommand{\typeC}{\textsc{Type~C}}    % Cold-start
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+
+% ==============================================================================
+% Title block
+% ==============================================================================
+
+\title{Calibrating the Calibration Factors\thanks{We thank [acknowledgements TBD]. Gordon, Waisman, and Zettelmeyer are at the Kellogg School of Management, Northwestern University; Zettelmeyer is also at NBER. Moakler is at Ads Research, Meta. E-mail addresses for correspondence: b-gordon@kellogg.northwestern.edu, rmoakler@meta.com, caio.waisman@kellogg.northwestern.edu, f-zettelmeyer@kellogg.northwestern.edu.}}
+
+\author{Brett~R.~Gordon \and Robert~Moakler \and Caio~Waisman \and Florian~Zettelmeyer}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\lspace{1.2}
+
+\section{Introduction}\label{sec:intro}
+
+Marketers measure ad effectiveness primarily through last-click attribution and observational methods, but only randomized controlled trials (RCTs) deliver causal incrementality estimates. RCTs are expensive and operationally complex, and most advertisers run them only intermittently \citep{johnson2023, GordonMoaklerZettelmeyer2026}. To bridge the gap between costly experiments and ongoing daily reporting, advertisers commonly compute a \emph{calibration factor}---the ratio of an RCT-based incremental lift estimate to the same campaign's last-click conversion count---and apply it as a multiplier to subsequent non-experimental campaigns \citep{Google_ModernMeasurement_2024}. This practice converts a one-time experimental result into a reusable measurement tool, but its accuracy across campaigns and over time is unstudied. How accurate are calibration-factor-based reports? When should an advertiser run an additional RCT to refresh or refine the calibration factor, versus continuing to rely on the existing one? And how do these answers change when the platform supplies a prior derived from cross-advertiser experimentation?
+
+We provide the first formal analysis of calibration-factor practice from the single advertiser's perspective. Our approach combines a Bayesian decision-theoretic model of the advertiser's RCT-or-not decision with empirical estimation using Meta's Conversion Lift (CL) and Scaled Lift (SL) data. The model specifies a Bayesian advertiser who maintains a posterior over their calibration factor $\calib$, observes last-click conversions every period, and chooses each period whether to pay an RCT cost $\rctcost$ to obtain a noisy unbiased signal of the campaign's incremental lift. The empirical analysis estimates the distribution of single-RCT calibration factor accuracy across thousands of advertisers and verticals, evaluates calibration-based reports against held-out RCTs, and characterizes the value of additional RCTs by advertiser type. Our framework is complementary to but distinct from the platform-side aggregate prediction problem studied in PIE \citep{GordonMoaklerZettelmeyer2026}: PIE asks how well a platform with thousands of RCTs can predict campaign-level incrementality at scale; we ask, given an individual advertiser's small sample, when running another RCT yields more value than relying on the existing calibration factor.
+
+Three advertiser regimes organize our analysis. \typeA{} advertisers self-select into running RCTs (Conversion Lift) and have at least one own-RCT-derived calibration factor; their question is whether to run a second or third RCT given diminishing returns to additional information. \typeB{} advertisers do not run their own RCTs but are covered by platform-run experiments such as Scaled Lift, which yields a noisy advertiser-level $\estcalib$; their question is whether the platform-supplied estimate is precise enough or whether a tightly-powered own-RCT is cost-justified. \typeC{} advertisers are cold-start: they have neither own RCTs nor sufficient platform coverage, and rely on a vertical-level prior. Each regime corresponds to a different prior precision and a different value-of-information (VoI) profile. Under Normal-Normal conjugacy with a positivity-calibrated prior, we derive a closed-form decision rule that depends on three parameters: prior precision, managerial tolerance for report error, and the cost-precision frontier of the RCT itself (the campaign budget that funds the RCT maps to the variance of the lift estimate). The closed form admits a sufficient-statistic representation in the posterior mean and variance of $\calib$, which makes the multi-period sequential problem tractable by backward induction. Empirically, [PLACEHOLDER: $X\%$ of advertisers produce calibration-based reports within $\pm Y\%$ of the held-out RCT estimate]; the value of a second own-RCT for a typical \typeA{} advertiser falls steeply relative to the first, while \typeB{} advertisers benefit more from a first own-RCT than the precision of the platform-supplied estimate alone would suggest.
+
+We make three contributions. First, we provide the first systematic empirical characterization of calibration-factor accuracy at scale, across thousands of advertisers and verticals, addressing a gap in the practitioner-facing measurement literature \citep{Google_ModernMeasurement_2024}. Second, we develop the first decision-theoretic VoI framework for the advertiser's RCT decision, derived under closed-form conjugate updating and amenable to clean comparative statics. Third, the three-regime decomposition (\typeA{}, \typeB{}, \typeC{}) provides a tractable answer to the question of which advertisers benefit most from running a first own-RCT---a question not previously formalized. Our analysis builds on the Bayesian decision-theoretic tradition in marketing experiments \citep{Blattberg1979} and connects to recent work on cost-aware experimentation \citep{FeitBerman2019} and learning across past experiments \citep{HuangAscarzaIsraeli2024}, while differing from each in target object: we treat the advertiser's calibration factor as the parameter of inferential interest, rather than the test-and-roll posterior of a campaign rollout decision \citep{FeitBerman2019} or a representation-learning embedding over heterogeneous experiments \citep{HuangAscarzaIsraeli2024}. We also depart from the broader advertising-effectiveness literature \citep{LewisRao2015} by focusing on the advertiser's optimal sampling decision rather than on the noise floor of measurement itself.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:framework} develops the decision-theoretic framework, derives the one-shot and finite-horizon sequential decision rules, and characterizes comparative statics. Section~\ref{sec:data} describes the Meta Conversion Lift and Scaled Lift datasets and the construction of the advertiser-level calibration factor estimator. Section~\ref{sec:results} reports the empirical distribution of calibration-factor accuracy, the value-of-RCT profile by advertiser type, and the selection analysis. Section~\ref{sec:decision_quality} translates accuracy results into managerial decision-quality terms (tolerance-band acceptance rates and disagreement rates relative to held-out RCTs). Section~\ref{sec:conclusion} concludes.
+
+\bibliography{pie}
+
+\end{document}

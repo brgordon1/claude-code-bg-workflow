@@ -20,6 +20,7 @@
 
 # Compiled PDFs (uncomment to track specific PDFs)
 # *.pdf
+paper/paper.pdf
 
 # Python
 __pycache__/
